@@ -1,12 +1,56 @@
 with open("./input.txt", "r+") as f:
-    ids = map(lambda s: int(s.replace("\n", "")), f.readlines())
+    input = f.read().replace("\n", "")
 
-idCounts = {}
-for id in ids:
-    c = idCounts.get(id)
-    if c == None:
-        c = 0
-    idCounts[id] = c + 1
+print(input)
 
-s = sorted(idCounts.items(), key=lambda item: item[1])
-print(s[0][0] * s[1][0] * s[2][0])
+# roygbvroygbvroygbvroygbv
+
+pattern = "roygbv"
+distances = {}
+for i, ic in enumerate(pattern):
+    distances[ic] = []
+    for j, jc in enumerate(pattern):
+        dist = 6+j-i if (j-i) <= 0 else j-i
+        distances[ic].append((jc, dist))
+    distances[ic].sort(reverse=True, key=lambda v: v[1])
+print(distances)
+
+step_count = {}
+for step in input:
+    cur = step_count.get(step)
+    if cur == None:
+        cur = 0
+    cur += 1
+    step_count[step] = cur
+
+focus = 'r'
+steps = 0
+input = ""
+while True:
+    cur = distances[focus]
+    for c, d in cur:
+        count = step_count.get(c)
+        if count == None:
+            continue
+        input = f"{input}{c * count}"
+        # steps += (count - 1) * 6 + d
+
+        # print(c, count, d, steps)
+        del step_count[c]
+        break
+    if len(step_count) == 0:
+        break
+print(input)
+
+steps = 0
+for step in input:
+    # roygbvroygbvroygbvroygbv
+    # ^
+    #  ^
+    while True:
+        steps += 1
+        # print(pattern[steps % len(pattern)], step)
+        if pattern[steps % len(pattern)] == step:
+            break 
+print(steps)
+
