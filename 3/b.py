@@ -1,56 +1,29 @@
 with open("./input.txt", "r+") as f:
-    input = f.read().replace("\n", "")
+    input = list(map(lambda l: l.replace("\n", ""), f.readlines()))
 
-print(input)
-
-# roygbvroygbvroygbvroygbv
-
-pattern = "roygbv"
-distances = {}
-for i, ic in enumerate(pattern):
-    distances[ic] = []
-    for j, jc in enumerate(pattern):
-        dist = 6+j-i if (j-i) <= 0 else j-i
-        distances[ic].append((jc, dist))
-    distances[ic].sort(reverse=True, key=lambda v: v[1])
-print(distances)
-
-step_count = {}
-for step in input:
-    cur = step_count.get(step)
-    if cur == None:
-        cur = 0
-    cur += 1
-    step_count[step] = cur
-
-focus = 'r'
-steps = 0
-input = ""
-while True:
-    cur = distances[focus]
-    for c, d in cur:
-        count = step_count.get(c)
-        if count == None:
+W, H = len(input), len(input[0])
+searchSize = min(W, H)
+squares = 0
+for i in range(W):
+    for j in range(H):
+        if input[i][j] != "#":
             continue
-        input = f"{input}{c * count}"
-        # steps += (count - 1) * 6 + d
-
-        # print(c, count, d, steps)
-        del step_count[c]
-        break
-    if len(step_count) == 0:
-        break
-print(input)
-
-steps = 0
-for step in input:
-    # roygbvroygbvroygbvroygbv
-    # ^
-    #  ^
-    while True:
-        steps += 1
-        # print(pattern[steps % len(pattern)], step)
-        if pattern[steps % len(pattern)] == step:
-            break 
-print(steps)
-
+        for di in range(1, searchSize+1):
+            for dj in range(0, searchSize+1):
+                ni, nj = i+di, j+dj 
+                if ni < 0 or nj < 0 or ni >= W or nj >= H:
+                    continue 
+                if input[ni][nj] != "#":
+                    continue
+                nni, nnj = ni-dj, nj+di
+                if nni < 0 or nnj < 0 or nni >= W or nnj >= H:
+                    continue 
+                if input[nni][nnj] != "#":
+                    continue
+                nnni, nnnj = nni-di, nnj-dj
+                if nnni < 0 or nnnj < 0 or nnni >= W or nnnj >= H:
+                    continue 
+                if input[nnni][nnnj] != "#":
+                    continue
+                squares += 1
+print(squares)
