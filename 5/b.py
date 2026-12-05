@@ -1,29 +1,45 @@
+import re
+
 with open("./input.txt", "r+") as f:
-    input = list(map(lambda l: l.replace("\n", ""), f.readlines()))
+    input = list(f.readline().replace("\n", "").split(" "))
 
-instructions = 0
+multPattern = r'\[\*(\d+)\]'
+divPattern = r'\[/(\d+)\]'
+appendPattern = r'\[(\d+)\]$'  
+replacePattern = r'\[(\d+)->(\d+)\]'
 
-line = "".join(input)
-print(line)
 
-N = len(line)
-for i in range(1, N + 1):
-    buckets = [''] * i
-    is_valid = True
-    for j in range(0, N, i):
-        for k in range(i):
-            if (j+k) >= N:
-                continue 
-            if line[j+k] == "?":
-                continue 
-            if buckets[k] != '' and line[j+k] != buckets[k]:
-                is_valid = False
-                break
-            buckets[k] = line[j+k]
-        if not is_valid:
-            break
-    if is_valid:
-        instructions = i
-        break
 
-print(instructions)
+
+
+q = [0]
+checked = set([0])
+
+while q:
+    val = q.pop(0)
+    for op in input:
+        multNumbers = re.findall(multPattern, op)
+        divNumbers = re.findall(divPattern, op)
+        appendNumbers = re.findall(appendPattern, op)
+        replaceNumbers = re.findall(replacePattern, op)
+        v = 0
+        if op == "[oct]":
+            v = int(f"{val:o}")
+        elif op == "[bksp]":
+            v = int(val // 10)
+        elif len(multNumbers) > 0:
+            v = val * int(multNumbers[0])
+        elif len(divNumbers) > 0:
+            v = int(val // int(divNumbers[0]))
+        elif len(appendNumbers) > 0:
+            v = val * 10 + int(appendNumbers[0])
+        elif len(replaceNumbers) > 0:
+            replaced_str = str(val).replace(f"{replaceNumbers[0][0]}", f"{replaceNumbers[0][1]}")
+            v = int(replaced_str)
+        else:
+            print(f"FAIL AT {op}")
+        if v not in checked and v <= 9999:
+            q.append(v)
+            checked.add(v)
+
+print(sum(checked))

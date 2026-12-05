@@ -9,7 +9,7 @@ appendPattern = r'\[(\d+)\]$'
 replacePattern = r'\[(\d+)->(\d+)\]'
 
 def thing(val: int, n: int):
-    if n >= 3:
+    if n > 2:
         return [val]
     res = []
     for op in input:
