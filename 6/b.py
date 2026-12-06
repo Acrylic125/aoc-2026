@@ -28,43 +28,46 @@ for k in adjList:
 print(corners)
 
 def floodFillDepthMap(id):
-    depth = 0
-    visited = set()
     q = [id]
-    firstD = id
-    depthMap = {}
+    depthMap = {id: 0}
     while q:
         cur = q.pop(0)
-        if cur in visited: 
-            continue 
-        visited.add(cur)
         for n in adjList[cur]:
-            if n not in visited:
-                if cur == firstD:
-                    depth += 1
-                    firstD = n
-                depthMap[n] = depth
+            if n not in depthMap:
+                depthMap[n] = depthMap[cur] + 1
                 q.append(n)
     return depthMap
 
 
-dMap1 = floodFillDepthMap("1")
-dMap2 = floodFillDepthMap("2")
-dMap3 = floodFillDepthMap("3")
+known = {"1": (47, 30), "2": (29, 59), "3": (56, 35)}
+dMaps = {k: floodFillDepthMap(k) for k in known}
+dMap2026 = floodFillDepthMap("2026")
 
-dist1 = dMap1["2026"]
-dist2 = dMap2["2026"]
-dist3 = dMap3["2026"]
+dist1 = dMaps["1"]["2026"]
+dist2 = dMaps["2"]["2026"]
+dist3 = dMaps["3"]["2026"]
 print(f"{dist1} {dist2} {dist3}")
 
 def zabs(e):
     return If(e >= 0, e, -e)
+
+def manhattan(p, q):
+    return zabs(p[0] - q[0]) + zabs(p[1] - q[1])
 
 def solve(circles):
     x, y = Int("x"), Int("y")
     s = Solver()
     for (cx, cy), r in circles:
         s.add(zabs(x - cx) + zabs(y - cy) == r)
+
+    # Each corner is an unknown point too, pinned by its distances to 1, 2, 3,
+    # and linked back to 2026 by its distance to it.
+    for c in corners:
+        cpos = (Int(f"x{c}"), Int(f"y{c}"))
+        for k, pos in known.items():
+            s.add(manhattan(cpos, pos) == dMaps[k][c])
+        s.add(manhattan(cpos, (x, y)) == dMap2026[c])
+
     sols = []
     while s.check() == sat:
         m = s.model()
@@ -76,4 +79,7 @@ def solve(circles):
 A, rA = (47, 30), dist1
 B, rB = (29, 59), dist2
 C, rC = (56, 35), dist3
-print(solve([(A, rA), (B, rB), (C, rC)])) 
+possibilities = solve([(A, rA), (B, rB), (C, rC)])
+print(possibilities) 
+
+
